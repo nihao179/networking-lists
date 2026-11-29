@@ -167,6 +167,10 @@ def main():
 
     routing = remove(routing, drop)
     template = {**base, "routing": routing}
+    outbounds = {o.get("tag") for o in template.get("outbounds", [])} | {"proxy"}   # Remnawave adds "proxy"
+    unknown = sorted({r["outboundTag"] for r in routing["rules"] if r.get("outboundTag", "proxy") not in outbounds})
+    if unknown:
+        die(f"routing.json sends traffic to {', '.join(unknown)}, but clients/happ/base.json has no outbound with that tag")
     still = used(template) & drop
     if still:
         die(f"{names(still)} excluded in categories.txt but still used in clients/happ/base.json")

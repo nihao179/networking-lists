@@ -8,6 +8,18 @@
       "outboundTag": "proxy"
     },
     {
+      "ruleTag": "apps-dns",
+      "network": "tcp,udp",
+      "port": "53",
+      "outboundTag": "dns-out"
+    },
+    {
+      "ruleTag": "block-quic",
+      "network": "udp",
+      "port": "443",
+      "outboundTag": "block"
+    },
+    {
       "ruleTag": "ip-checkers",
       "domain": ["geosite:category-ip-geo-detect"],
       "outboundTag": "proxy"

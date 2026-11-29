@@ -1,0 +1,25 @@
+{
+  "name": "Happ RU",
+  "description": "Xray JSON from the RU Happ template; the routing header points Happ at the trimmed geofiles",
+  "enabled": true,
+  "operator": "AND",
+  "conditions": [
+    {
+      "headerName": "user-agent",
+      "operator": "CONTAINS",
+      "value": "happ",
+      "caseSensitive": false
+    }
+  ],
+  "responseType": "XRAY_JSON",
+  "responseModifications": {
+    "subscriptionTemplate": "RU Happ",
+    "headers": [
+      {
+        "key": "routing",
+        "value": ""
+      }
+    ],
+    "applyHeadersToEnd": true
+  }
+}

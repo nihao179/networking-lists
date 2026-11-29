@@ -1,0 +1,70 @@
+{
+  "domainStrategy": "IPIfNonMatch",
+  "domainMatcher": "hybrid",
+  "rules": [
+    {
+      "ruleTag": "dns-through-proxy",
+      "inboundTag": ["dns-internal"],
+      "outboundTag": "proxy"
+    },
+    {
+      "ruleTag": "ip-checkers",
+      "domain": ["geosite:category-ip-geo-detect"],
+      "outboundTag": "proxy"
+    },
+    {
+      "ruleTag": "ads-and-telemetry",
+      "domain": ["geosite:category-ads-all", "geosite:win-spy"],
+      "outboundTag": "block"
+    },
+    {
+      "ruleTag": "torrents",
+      "protocol": ["bittorrent"],
+      "outboundTag": "direct"
+    },
+    {
+      "ruleTag": "blocked-in-russia",
+      "domain": ["geosite:ru-blocked"],
+      "outboundTag": "proxy"
+    },
+    {
+      "ruleTag": "blocked-in-russia-ip",
+      "ip": ["geoip:ru-blocked"],
+      "outboundTag": "proxy"
+    },
+    {
+      "ruleTag": "bandwidth-savers",
+      "domain": [
+        "geosite:steam",
+        "geosite:epicgames",
+        "geosite:riot",
+        "geosite:apple-update",
+        "geosite:win-update"
+      ],
+      "outboundTag": "direct"
+    },
+    {
+      "ruleTag": "russia-belarus",
+      "domain": [
+        "geosite:private",
+        "geosite:category-ru",
+        "geosite:ru-available-only-inside",
+        "domain:ru",
+        "domain:su",
+        "domain:xn--p1ai",
+        "domain:by"
+      ],
+      "outboundTag": "direct"
+    },
+    {
+      "ruleTag": "russia-belarus-ip",
+      "ip": ["geoip:private", "geoip:ru", "geoip:by"],
+      "outboundTag": "direct"
+    },
+    {
+      "ruleTag": "everything-else",
+      "ip": ["0.0.0.0/0", "::/0"],
+      "outboundTag": "proxy"
+    }
+  ]
+}

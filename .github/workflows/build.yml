@@ -1,0 +1,73 @@
+name: Build routing
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"      # every Monday 03:17 UTC
+  workflow_dispatch:           # adds a "Run workflow" button
+  push:                        # rebuild right after you edit these files
+    branches: [main]
+    paths:
+      - routing.json
+      - categories.txt
+      - build.py
+      - "clients/**"
+      - .github/workflows/build.yml
+
+permissions:
+  contents: write              # lets the job push the release branch
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download Xray and verify its checksum
+        run: |
+          base=https://github.com/XTLS/Xray-core/releases/latest/download
+          curl -fsSL --retry 3 -o xray.zip "$base/Xray-linux-64.zip"
+          curl -fsSL --retry 3 -o xray.zip.dgst "$base/Xray-linux-64.zip.dgst"
+          want=$(sed -n 's/^SHA2-256= *//p' xray.zip.dgst)
+          echo "$want  xray.zip" | sha256sum -c -
+          unzip -q xray.zip -d xray && chmod +x xray/xray
+          xray/xray version | head -1
+
+      - name: Build
+        run: python3 -I build.py --xray xray/xray --url-base "https://raw.githubusercontent.com/${{ github.repository }}/release"
+
+      - name: Publish to the release branch
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          # Did the Happ template change compared with what's published?
+          if git fetch -q --depth 1 origin release 2>/dev/null \
+             && git show origin/release:happ/template.json > old-template.json 2>/dev/null \
+             && cmp -s old-template.json release/happ/template.json; then
+            template="unchanged, nothing to paste"
+          else
+            template="CHANGED: paste happ/template.json into the panel"
+          fi
+
+          cd release
+          git init -q -b release        # a fresh single commit every time, so the repo doesn't grow
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Build $(date -u +%F)"
+          git push -q -f "$REMOTE" release
+
+          {
+            echo "### Published to the release branch"
+            echo "- Happ template: $template"
+            echo "- Response rule: new LastUpdated. Paste happ/response-rule.json into the panel when phones should download these files."
+            echo
+            echo '```'
+            cat contents.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Happ template: $template"

@@ -1,0 +1,20 @@
+Built 2026-12-14 05:04 UTC, 8.04 MB in total
+
+geosite.dat: 6.74 MB (full file 93.3 MB), sha256 50f67bab63c04596b462d72871b098e4afbd8889f6b35580c22edcce20c45286
+  geosite:apple-update                       0.001 MB
+  geosite:category-ads-all                   5.128 MB
+  geosite:category-ip-geo-detect             0.030 MB
+  geosite:category-ru                        0.027 MB
+  geosite:epicgames                          0.001 MB
+  geosite:private                            0.003 MB
+  geosite:riot                               0.001 MB
+  geosite:ru-available-only-inside           0.007 MB
+  geosite:ru-blocked                         1.513 MB
+  geosite:steam                              0.002 MB
+  geosite:win-spy                            0.010 MB
+  geosite:win-update                         0.014 MB
+geoip.dat: 1.30 MB (full file 18.1 MB), sha256 7191aabeeafceaad71455c33229c0dc422a39b086af585ced5b492bd80903f3c
+  geoip:by                                 0.011 MB
+  geoip:private                            0.000 MB
+  geoip:ru                                 0.401 MB
+  geoip:ru-blocked                         0.886 MB

@@ -1,16 +1,154 @@
-# Proxied domains for OpenWrt dnsmasq -> Xray FakeDNS (127.0.0.1#5353).
-#
-# Format:
-#   - One lowercase domain per line (matches the domain and all its subdomains).
-#   - Blank lines and # comments are ignored.
-#   - Replace these example domains with your own list.
-#
-# build.py compiles this into release/router/xray-domains.conf with both
-# server=/<domain>/127.0.0.1#5353 and rebind-domain-ok=/<domain>/ so
-# dnsmasq rebind_protection '1' allows FakeDNS 100.64.0.0/10 and fc00::/18.
+# Netflix
+netflix.com
 
-example.org
-ifconfig.me
-x.com
+# DeepL
+deepl.com
+
+# MKV
+makemkv.com
+
+# Target
+target.com
+
+# Minecraft
+minecraft.net
+minecraft-services.net
+
+# Walmart
+walmart.com
+
+# Spotify
+open.spotify.com
+accounts.spotify.com
+
+# Armbian
+armbian.de
+armbian.com
+
+# YouTube
 youtube.com
+youtu.be
 googlevideo.com
+youtube.googleapis.com
+youtubei.googleapis.com
+yt3.googleusercontent.com
+
+# Anthropic
+anthropic.com
+clau.de
+claude.ai
+claude.com
+claudemcpclient.com
+claudemcpcontent.com
+claudeusercontent.com
+b-cdn.net
+
+# Google
+ggpht.com
+ytimg.com
+doubleclick.net
+#server=/gemini.google.com/127.0.0.1#5353
+#server=/play.google.com/127.0.0.1#5353
+#server=/news.google.com/127.0.0.1#5353
+
+# Instagram
+instagram.com
+cdninstagram.com
+fbcdn.net
+fb.com
+facebook.com
+
+# Twitter
+twitter.com
+x.com
+twimg.com
+t.co
+
+# ChatGPT
+chatgpt.com
+openai.com
+oaiusercontent.com
+
+# Crunchyroll
+crunchyroll.com
+crunchyrollcdn.com
+#server=/api64.ipify.org/127.0.0.1#5353
+#server=/geolocation.onetrust.com/127.0.0.1#5353
+a-vrv.akamaized.net
+v.vrv.co
+gvt1.com
+#server=/litix.io/127.0.0.1#5353
+#server=/cdn.segment.com/127.0.0.1#5353
+#server=/cdn.cookielaw.org/127.0.0.1#5353
+#server=/pagead2.googlesyndication.com/127.0.0.1#5353
+#server=/fundingchoicesmessages.google.com/127.0.0.1#5353
+#server=/www.googletagmanager.com/127.0.0.1#5353
+#server=/s0.2mdn.net/127.0.0.1#5353
+
+# Google DeepMind
+deepmind.com
+deepmind.google
+
+# Google Generative Language API
+geller-pa.googleapis.com
+generativelanguage.googleapis.com
+proactivebackend-pa.googleapis.com
+
+# Google AI Studio
+ai.google.dev
+alkalicore-pa.clients6.google.com
+alkalimakersuite-pa.clients6.google.com
+webchannel-alkalimakersuite-pa.clients6.google.com
+generativeai.google
+makersuite.google.com
+
+aistudio.google.com
+bard.google.com
+gemini.google
+gemini.google.com
+
+# NotebookLM
+notebooklm.google
+notebooklm.google.com
+
+# Jules
+jules.google
+jules.google.com
+
+#MyAnimeList
+myanimelist.net
+
+# Amazon Videos
+primevideo.com
+
+# Discord
+cdn.discordapp.com
+canary.discord.com
+dis.gd
+ptb.discord.com
+discord-attachments-uploads-prd.storage.googleapis.com
+discord-activities.com
+discord.co
+discord.com
+discord.design
+discord.dev
+discord.gg
+discord.gift
+discord.gifts
+discord.media
+discord.new
+discord.store
+discord.tools
+discordactivities.com
+discordapp.com
+discordapp.net
+media.discordapp.net
+images-ext-1.discordapp.net
+images-ext-2.discordapp.net
+stable.dl2.discordapp.net
+discordcdn.com
+discordmerch.com
+discordpartygames.com
+discordsays.com
+discordsez.com
+discordstatus.com

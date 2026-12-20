@@ -13,3 +13,4 @@
 #
 #   +geosite:category-gov-ru
 #   -geosite:category-ads-all
+-geosite:category-ads-all

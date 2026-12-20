@@ -1,0 +1,16 @@
+# Proxied domains for OpenWrt dnsmasq -> Xray FakeDNS (127.0.0.1#5353).
+#
+# Format:
+#   - One lowercase domain per line (matches the domain and all its subdomains).
+#   - Blank lines and # comments are ignored.
+#   - Replace these example domains with your own list.
+#
+# build.py compiles this into release/router/xray-domains.conf with both
+# server=/<domain>/127.0.0.1#5353 and rebind-domain-ok=/<domain>/ so
+# dnsmasq rebind_protection '1' allows FakeDNS 100.64.0.0/10 and fc00::/18.
+
+example.org
+ifconfig.me
+x.com
+youtube.com
+googlevideo.com

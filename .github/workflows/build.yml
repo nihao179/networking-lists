@@ -39,7 +39,7 @@ jobs:
           xray/xray version | head -1
 
       - name: Cache RIPEstat ASN lookups
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .asn-cache
           key: asn-cache-${{ github.run_id }}
@@ -58,10 +58,12 @@ jobs:
             exit 0
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq signify-openbsd
-          key=$(mktemp)
-          trap 'shred -u "$key" 2>/dev/null || rm -f "$key"' EXIT
+          keydir=$(mktemp -d)
+          key="$keydir/router.sec"
+          trap 'shred -u "$key" 2>/dev/null || rm -f "$key"; rm -rf "$keydir"' EXIT
+          chmod 700 "$keydir"
+          printf '%s\n' "$ROUTER_SIGN_KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' >"$key"
           chmod 600 "$key"
-          printf '%s\n' "$ROUTER_SIGN_KEY" >"$key"
           signify-openbsd -S -s "$key" -m release/router/sha256sums.txt -x release/router/sha256sums.txt.sig
           echo "Signed release/router/sha256sums.txt -> sha256sums.txt.sig"
 

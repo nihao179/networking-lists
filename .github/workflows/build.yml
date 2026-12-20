@@ -2,7 +2,7 @@ name: Build routing
 
 on:
   schedule:
-    - cron: "17 3 * * 1"      # every Monday 03:17 UTC
+    - cron: "17 3 * * 1"      # every Monday 03:17 UTC (06:17 Moscow)
   workflow_dispatch:           # adds a "Run workflow" button
   push:                        # rebuild right after you edit these files
     branches: [main]
@@ -11,6 +11,7 @@ on:
       - categories.txt
       - build.py
       - "clients/**"
+      - "router/**"
       - .github/workflows/build.yml
 
 permissions:
@@ -37,8 +38,32 @@ jobs:
           unzip -q xray.zip -d xray && chmod +x xray/xray
           xray/xray version | head -1
 
+      - name: Cache RIPEstat ASN lookups
+        uses: actions/cache@v4
+        with:
+          path: .asn-cache
+          key: asn-cache-${{ github.run_id }}
+          restore-keys: |
+            asn-cache-
+
       - name: Build
-        run: python3 -I build.py --xray xray/xray --url-base "https://raw.githubusercontent.com/${{ github.repository }}/release"
+        run: python3 -I build.py --xray xray/xray --asn-cache .asn-cache --url-base "https://raw.githubusercontent.com/${{ github.repository }}/release"
+
+      - name: Sign router sha256sums.txt (optional)
+        env:
+          ROUTER_SIGN_KEY: ${{ secrets.ROUTER_SIGN_KEY }}
+        run: |
+          if [ -z "$ROUTER_SIGN_KEY" ]; then
+            echo "ROUTER_SIGN_KEY secret not set; skipping signature (SHA-256 checksums only)."
+            exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq signify-openbsd
+          key=$(mktemp)
+          trap 'shred -u "$key" 2>/dev/null || rm -f "$key"' EXIT
+          chmod 600 "$key"
+          printf '%s\n' "$ROUTER_SIGN_KEY" >"$key"
+          signify-openbsd -S -s "$key" -m release/router/sha256sums.txt -x release/router/sha256sums.txt.sig
+          echo "Signed release/router/sha256sums.txt -> sha256sums.txt.sig"
 
       - name: Publish to the release branch
         env:
@@ -46,7 +71,7 @@ jobs:
         run: |
           # Did the Happ template change compared with what's published?
           if git fetch -q --depth 1 origin release 2>/dev/null \
-             && git show origin/release:happ/template.json > old-template.json 2>/dev/null \
+             && git show FETCH_HEAD:happ/template.json > old-template.json 2>/dev/null \
              && cmp -s old-template.json release/happ/template.json; then
             template="unchanged, nothing to paste"
           else
@@ -64,10 +89,17 @@ jobs:
           {
             echo "### Published to the release branch"
             echo "- Happ template: $template"
-            echo "- Response rule: new LastUpdated. Paste happ/response-rule.json into the panel when phones should download these files."
+            echo "- Response rule: new LastUpdated (applied automatically by happ-bump on Mondays, or paste happ/response-rule.json manually)."
             echo
             echo '```'
             cat contents.txt
             echo '```'
+            if [ -f router/sha256sums.txt ]; then
+              echo
+              echo '#### Router SHA-256 checksums (`release/router/sha256sums.txt`)'
+              echo '```'
+              cat router/sha256sums.txt
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           echo "Happ template: $template"

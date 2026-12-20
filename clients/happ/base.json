@@ -54,7 +54,10 @@
     },
     {
       "tag": "dns-out",
-      "protocol": "dns"
+      "protocol": "dns",
+      "settings": {
+        "nonIPQuery": "reject"
+      }
     }
   ]
 }

@@ -1,0 +1,172 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "dns": {
+    "tag": "dns-internal",
+    "servers": [
+      "https://1.1.1.1/dns-query",
+      "https://8.8.8.8/dns-query",
+      "https://9.9.9.9/dns-query",
+      "https://1.0.0.1/dns-query"
+    ],
+    "queryStrategy": "UseIPv4"
+  },
+  "inbounds": [
+    {
+      "tag": "socks",
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "settings": {
+        "udp": true,
+        "auth": "noauth"
+      },
+      "sniffing": {
+        "enabled": true,
+        "routeOnly": false,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "http",
+      "port": 10809,
+      "listen": "127.0.0.1",
+      "protocol": "http",
+      "settings": {
+        "allowTransparent": false
+      },
+      "sniffing": {
+        "enabled": true,
+        "routeOnly": false,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    },
+    {
+      "tag": "dns-out",
+      "protocol": "dns",
+      "settings": {
+        "nonIPQuery": "reject"
+      }
+    }
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "domainMatcher": "hybrid",
+    "rules": [
+      {
+        "ruleTag": "dns-through-proxy",
+        "inboundTag": [
+          "dns-internal"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "ruleTag": "apps-dns",
+        "network": "tcp,udp",
+        "port": "53",
+        "outboundTag": "dns-out"
+      },
+      {
+        "ruleTag": "block-quic",
+        "network": "udp",
+        "port": "443",
+        "outboundTag": "block"
+      },
+      {
+        "ruleTag": "ip-checkers",
+        "domain": [
+          "geosite:category-ip-geo-detect"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "ruleTag": "ads-and-telemetry",
+        "domain": [
+          "geosite:win-spy"
+        ],
+        "outboundTag": "block"
+      },
+      {
+        "ruleTag": "torrents",
+        "protocol": [
+          "bittorrent"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "ruleTag": "blocked-in-russia",
+        "domain": [
+          "geosite:ru-blocked"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "ruleTag": "blocked-in-russia-ip",
+        "ip": [
+          "geoip:ru-blocked"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "ruleTag": "bandwidth-savers",
+        "domain": [
+          "geosite:steam",
+          "geosite:epicgames",
+          "geosite:riot",
+          "geosite:apple-update",
+          "geosite:win-update"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "ruleTag": "russia-belarus",
+        "domain": [
+          "geosite:private",
+          "geosite:category-ru",
+          "geosite:ru-available-only-inside",
+          "domain:ru",
+          "domain:su",
+          "domain:xn--p1ai",
+          "domain:by"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "ruleTag": "russia-belarus-ip",
+        "ip": [
+          "geoip:private",
+          "geoip:ru",
+          "geoip:by"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "ruleTag": "everything-else",
+        "ip": [
+          "0.0.0.0/0",
+          "::/0"
+        ],
+        "outboundTag": "proxy"
+      }
+    ]
+  }
+}

@@ -47,9 +47,9 @@ b-cdn.net
 ggpht.com
 ytimg.com
 doubleclick.net
-#server=/gemini.google.com/127.0.0.1#5353
-#server=/play.google.com/127.0.0.1#5353
-#server=/news.google.com/127.0.0.1#5353
+gemini.google.com
+play.google.com
+news.google.com
 
 # Instagram
 instagram.com
@@ -120,6 +120,29 @@ myanimelist.net
 
 # Amazon Videos
 primevideo.com
+
+# Telegram
+cdn-telegram.org
+comments.app
+contest.com
+fragment.com
+graph.org
+quiz.directory
+t.me
+tdesktop.com
+telega.one
+telegra.ph
+telegram-cdn.org
+telegram.dog
+telegram.me
+telegram.org
+telegram.space
+telesco.pe
+tg.dev
+ton.org
+toncenter.com
+tx.me
+usercontent.dev
 
 # Discord
 cdn.discordapp.com

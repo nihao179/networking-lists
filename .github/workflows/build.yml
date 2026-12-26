@@ -1,0 +1,84 @@
+name: Build routing
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"      # every Monday 03:17 UTC (06:17 Moscow)
+  workflow_dispatch:           # adds a "Run workflow" button
+  push:                        # rebuild right after you edit these files
+    branches: [main]
+    paths:
+      - routing.json
+      - categories.txt
+      - build.py
+      - "clients/**"
+      - .github/workflows/build.yml
+
+permissions:
+  contents: write              # lets the job push the release branch
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Download Xray and verify its checksum
+        run: |
+          base=https://github.com/XTLS/Xray-core/releases/latest/download
+          curl -fsSL --retry 3 -o xray.zip "$base/Xray-linux-64.zip"
+          curl -fsSL --retry 3 -o xray.zip.dgst "$base/Xray-linux-64.zip.dgst"
+          want=$(sed -n 's/^SHA2-256= *//p' xray.zip.dgst)
+          test -n "$want"
+          echo "$want  xray.zip" | sha256sum -c -
+          unzip -q xray.zip -d xray && chmod +x xray/xray
+          xray/xray version | head -1
+
+      - name: Build
+        run: python3 -I build.py --xray xray/xray --url-base "https://raw.githubusercontent.com/${{ github.repository }}/release"
+
+      - name: Publish to the release branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          obj_fmt=$(git rev-parse --show-object-format)
+          basic=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')
+          remote="https://github.com/${{ github.repository }}.git"
+
+          # Did the Happ template change compared with what's published?
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $basic"
+          if git fetch -q --depth 1 "$remote" release 2>/dev/null \
+             && git show FETCH_HEAD:happ/template.json > old-template.json 2>/dev/null \
+             && cmp -s old-template.json release/happ/template.json; then
+            template="unchanged, nothing to paste"
+          else
+            template="CHANGED: paste happ/template.json into the panel"
+          fi
+          git config --local --unset-all http.https://github.com/.extraheader || true
+
+          cd release
+          git init -q --object-format="$obj_fmt" -b release  # match repo hash algorithm (sha1 or sha256)
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Build $(date -u +%F)"
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $basic"
+          git push -q -f "$remote" release
+          git config --local --unset-all http.https://github.com/.extraheader || true
+
+          {
+            echo "### Published to the release branch"
+            echo "- Happ template: $template"
+            echo "- Response rule: new LastUpdated (applied automatically by happ-bump on Mondays, or paste happ/response-rule.json manually)."
+            echo
+            echo '```'
+            cat contents.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Happ template: $template"

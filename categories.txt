@@ -1,0 +1,15 @@
+# Fine control over what goes into the trimmed geosite.dat and geoip.dat.
+#
+# Every category routing.json uses is included automatically, so this file
+# starts empty. Add a line to change that; it applies on the next run.
+#
+#   +geosite:NAME   include NAME even though routing.json doesn't use it
+#   -geosite:NAME   leave NAME out, and drop it from the Happ template too
+#   +geoip:NAME     the same for IP categories
+#   -geoip:NAME
+#
+# Category names: available.txt on the release branch lists them all.
+# Lines starting with # are ignored. Examples:
+#
+#   +geosite:category-gov-ru
+#   -geosite:category-ads-all

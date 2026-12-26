@@ -1,0 +1,8 @@
+release/
+xray/
+xray.zip
+xray.zip.dgst
+old-template.json
+__pycache__/
+*.pyc
+.DS_Store

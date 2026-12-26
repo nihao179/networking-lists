@@ -1,0 +1,32 @@
+[Unit]
+Description=Make Happ download the current geofiles (raise LastUpdated in the panel)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/happ-bump/happ-bump.py
+Environment=PANEL_URL=http://127.0.0.1:3000
+Environment="RULE_NAME=Happ RU"
+
+# Runs as a throwaway unprivileged user; the token is handed over by systemd
+DynamicUser=yes
+LoadCredential=token:/etc/happ-bump/token
+StateDirectory=happ-bump
+StateDirectoryMode=0700
+
+# Can reach only this machine, and write only its backup folder
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes

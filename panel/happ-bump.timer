@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly: make Happ download the current geofiles
+
+[Timer]
+# Safe headroom past the GitHub build (Mondays 03:17 UTC + cron queue jitter)
+OnCalendar=Mon *-*-* 06:00:00 UTC
+# If the box was off at that time, run at the next boot
+Persistent=true
+
+[Install]
+WantedBy=timers.target
